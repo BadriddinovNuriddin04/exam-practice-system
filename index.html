@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Подготовка к тестам</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f5f5f5;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            border: none;
+            background: none;
+            font-size: 16px;
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .tab:hover {
+            background: #ececec;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            margin-bottom: 8px;
+            opacity: 0.9;
+        }
+
+        .stat-card .number {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .question-card {
+            background: #f9f9f9;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .answer {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s;
+        }
+
+        .answer:hover {
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .answer.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .answer.correct {
+            background: #4caf50;
+            color: white;
+            border-color: #4caf50;
+        }
+
+        .answer.incorrect {
+            background: #f44336;
+            color: white;
+            border-color: #f44336;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: scale(1);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-success {
+            background: #28a745;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .answer-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+
+        .answer-input input[type="text"] {
+            flex: 1;
+        }
+
+        .answer-input input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .result {
+            text-align: center;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .result h2 {
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            transition: width 0.3s;
+        }
+
+        .question-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .question-item {
+            background: #f9f9f9;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .question-item h4 {
+            margin-bottom: 8px;
+        }
+
+        .question-item p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .delete-btn {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        .no-questions {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                border-radius: 0;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Подготовка к тестам</h1>
+            <p>Практика - путь к успеху!</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('practice')">Решать тесты</button>
+            <button class="tab" onclick="switchTab('add')">Добавить вопросы</button>
+            <button class="tab" onclick="switchTab('manage')">Управление</button>
+        </div>
+
+        <div class="content">
+            <!-- Секция решения тестов -->
+            <div id="practice" class="section active">
+                <div class="stats">
+                    <div class="stat-card">
+                        <h3>Всего вопросов</h3>
+                        <div class="number" id="totalQuestions">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Решено</h3>
+                        <div class="number" id="answeredQuestions">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Правильных</h3>
+                        <div class="number" id="correctAnswers">0</div>
+                    </div>
+                </div>
+
+                <div id="quizArea"></div>
+            </div>
+
+            <!-- Секция добавления вопросов -->
+            <div id="add" class="section">
+                <h2 style="margin-bottom: 20px;">Добавить вопросы</h2>
+                
+                <!-- Вкладки для выбора способа добавления -->
+                <div style="display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #e0e0e0;">
+                    <button class="tab" style="flex: none; border-bottom: 3px solid #667eea;" onclick="showAddMethod('manual')">Вручную</button>
+                    <button class="tab" style="flex: none;" onclick="showAddMethod('bulk')">Массовый импорт</button>
+                </div>
+
+                <!-- Ручное добавление -->
+                <div id="manualAdd" style="display: block;">
+                    <div class="form-group">
+                        <label>Вопрос:</label>
+                        <textarea id="questionText" placeholder="Введите текст вопроса..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Варианты ответов (отметьте правильный):</label>
+                        <div id="answersContainer">
+                            <div class="answer-input">
+                                <input type="text" placeholder="Вариант 1" class="answer-option">
+                                <input type="radio" name="correctAnswer" value="0">
+                            </div>
+                            <div class="answer-input">
+                                <input type="text" placeholder="Вариант 2" class="answer-option">
+                                <input type="radio" name="correctAnswer" value="1">
+                            </div>
+                            <div class="answer-input">
+                                <input type="text" placeholder="Вариант 3" class="answer-option">
+                                <input type="radio" name="correctAnswer" value="2">
+                            </div>
+                            <div class="answer-input">
+                                <input type="text" placeholder="Вариант 4" class="answer-option">
+                                <input type="radio" name="correctAnswer" value="3">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn" onclick="addQuestion()">➕ Добавить вопрос</button>
+                </div>
+
+                <!-- Массовый импорт -->
+                <div id="bulkAdd" style="display: none;">
+                    <div class="form-group">
+                        <label>Вставьте все вопросы. Поддерживаются 2 формата:</label>
+                        
+                        <div style="background: #f0f0f0; padding: 15px; border-radius: 8px; margin-bottom: 15px; font-family: monospace; font-size: 12px;">
+<strong>Формат 1 (только правильный ответ):</strong><br>
+<strong>1. Вопрос здесь?</strong><br>
+Правильный ответ здесь.<br>
+<br>
+<strong>Формат 2 (с вариантами a, b, c, d):</strong><br>
+<strong>1. Вопрос здесь?</strong><br>
+a) Вариант 1<br>
+b) Вариант 2<br>
+c) Правильный ответ<br>
+d) Вариант 4<br>
+<strong>Правильный: c</strong>
+                        </div>
+                        <textarea id="bulkText" placeholder="Вставьте сюда весь текст с вопросами и ответами..." style="min-height: 300px;"></textarea>
+                    </div>
+                    <button class="btn" onclick="importBulk()">📥 Импортировать все вопросы</button>
+                    <p style="color: #666; margin-top: 10px; font-size: 14px;">
+                        Система автоматически распознает формат и создаст тесты
+                    </p>
+                </div>
+            </div>
+
+            <!-- Секция управления -->
+            <div id="manage" class="section">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2>Управление вопросами</h2>
+                    <button class="btn" style="background: #f44336;" onclick="deleteAllQuestions()">🗑️ Удалить все вопросы</button>
+                </div>
+                <div id="questionsList" class="question-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let questions = [];
+        let currentQuestionIndex = 0;
+        let answeredQuestions = []; // Массив ID отвеченных вопросов
+        let stats = {
+            answered: 0,
+            correct: 0
+        };
+
+        // Загрузка данных при старте
+        function loadData() {
+            const saved = localStorage.getItem('examQuestions');
+            if (saved) {
+                questions = JSON.parse(saved);
+            }
+            const savedStats = localStorage.getItem('examStats');
+            if (savedStats) {
+                stats = JSON.parse(savedStats);
+            }
+            const savedAnswered = localStorage.getItem('answeredQuestions');
+            if (savedAnswered) {
+                answeredQuestions = JSON.parse(savedAnswered);
+            }
+            updateStats();
+            showQuestion();
+            updateQuestionsList();
+        }
+
+        // Сохранение данных
+        function saveData() {
+            localStorage.setItem('examQuestions', JSON.stringify(questions));
+            localStorage.setItem('examStats', JSON.stringify(stats));
+            localStorage.setItem('answeredQuestions', JSON.stringify(answeredQuestions));
+        }
+
+        // Переключение вкладок
+        function switchTab(tabName) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (tabName === 'manage') {
+                updateQuestionsList();
+            }
+        }
+
+        // Добавление вопроса
+        function addQuestion() {
+            const questionText = document.getElementById('questionText').value.trim();
+            const answerInputs = document.querySelectorAll('.answer-option');
+            const correctRadio = document.querySelector('input[name="correctAnswer"]:checked');
+
+            if (!questionText) {
+                alert('Введите текст вопроса!');
+                return;
+            }
+
+            const answers = [];
+            answerInputs.forEach(input => {
+                if (input.value.trim()) {
+                    answers.push(input.value.trim());
+                }
+            });
+
+            if (answers.length < 2) {
+                alert('Добавьте минимум 2 варианта ответа!');
+                return;
+            }
+
+            if (!correctRadio) {
+                alert('Отметьте правильный ответ!');
+                return;
+            }
+
+            // Проверяем что индекс правильного ответа соответствует реальному количеству ответов
+            const correctIndex = parseInt(correctRadio.value);
+            if (correctIndex >= answers.length) {
+                alert('Ошибка: правильный ответ должен быть среди введённых вариантов!');
+                return;
+            }
+
+            const question = {
+                id: Date.now(),
+                question: questionText,
+                answers: answers,
+                correct: correctIndex
+            };
+
+            questions.push(question);
+            saveData();
+
+            // Очистка формы
+            document.getElementById('questionText').value = '';
+            answerInputs.forEach(input => input.value = '');
+            document.querySelectorAll('input[name="correctAnswer"]').forEach(r => r.checked = false);
+
+            alert('Вопрос успешно добавлен!');
+            updateStats();
+            showQuestion(); // Обновляем отображение вопроса
+        }
+
+        // Показ вопроса
+        function showQuestion() {
+            const quizArea = document.getElementById('quizArea');
+            
+            if (questions.length === 0) {
+                quizArea.innerHTML = '<div class="no-questions"><h3>📝 Вопросов пока нет</h3><p>Перейдите во вкладку "Добавить вопросы" чтобы начать</p></div>';
+                return;
+            }
+
+            // Получаем неотвеченные вопросы
+            const unansweredQuestions = questions.filter(q => !answeredQuestions.includes(q.id));
+
+            // Если все вопросы решены
+            if (unansweredQuestions.length === 0) {
+                const percentage = Math.round((stats.correct / answeredQuestions.length) * 100);
+                quizArea.innerHTML = `
+                    <div class="result">
+                        <h2>🎉 Поздравляем!</h2>
+                        <p style="font-size: 18px; margin: 20px 0;">Вы решили все вопросы!</p>
+                        <p style="font-size: 24px; font-weight: bold; color: #667eea;">
+                            Результат: ${stats.correct} из ${answeredQuestions.length} (${percentage}%)
+                        </p>
+                        <button class="btn" onclick="resetProgress()" style="margin-top: 20px;">
+                            🔄 Начать заново
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            // Случайный вопрос из неотвеченных
+            const randomIndex = Math.floor(Math.random() * unansweredQuestions.length);
+            const q = unansweredQuestions[randomIndex];
+            currentQuestionIndex = questions.findIndex(question => question.id === q.id);
+
+            let html = `
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: ${(answeredQuestions.length / questions.length) * 100}%"></div>
+                </div>
+                <div class="question-card">
+                    <div class="question-text">${q.question}</div>
+                    <div id="answersArea">
+            `;
+
+            q.answers.forEach((answer, index) => {
+                html += `<div class="answer" onclick="selectAnswer(${index})">${answer}</div>`;
+            });
+
+            html += `
+                    </div>
+                </div>
+                <button class="btn" id="checkBtn" onclick="checkAnswer()" disabled>Проверить</button>
+            `;
+
+            quizArea.innerHTML = html;
+        }
+
+        let selectedAnswerIndex = null;
+
+        function selectAnswer(index) {
+            if (document.querySelector('.answer.correct') || document.querySelector('.answer.incorrect')) {
+                return; // Уже проверено
+            }
+
+            selectedAnswerIndex = index;
+            document.querySelectorAll('.answer').forEach(a => a.classList.remove('selected'));
+            document.querySelectorAll('.answer')[index].classList.add('selected');
+            document.getElementById('checkBtn').disabled = false;
+        }
+
+        function checkAnswer() {
+            const q = questions[currentQuestionIndex];
+            const answers = document.querySelectorAll('.answer');
+            
+            answers[q.correct].classList.add('correct');
+            
+            if (selectedAnswerIndex !== q.correct) {
+                answers[selectedAnswerIndex].classList.add('incorrect');
+            } else {
+                stats.correct++;
+            }
+
+            stats.answered++;
+            
+            // Добавляем вопрос в отвеченные
+            if (!answeredQuestions.includes(q.id)) {
+                answeredQuestions.push(q.id);
+            }
+            
+            saveData();
+            updateStats();
+
+            document.getElementById('checkBtn').disabled = true;
+            
+            // Добавляем кнопку "Следующий вопрос" после проверки
+            const checkBtn = document.getElementById('checkBtn');
+            if (checkBtn) {
+                const nextBtn = document.createElement('button');
+                nextBtn.className = 'btn btn-success';
+                nextBtn.textContent = 'Следующий вопрос ➡️';
+                nextBtn.onclick = showQuestion;
+                checkBtn.parentNode.appendChild(nextBtn);
+            }
+        }
+
+        function resetProgress() {
+            if (confirm('Начать заново? Статистика будет сброшена.')) {
+                answeredQuestions = [];
+                stats = {
+                    answered: 0,
+                    correct: 0
+                };
+                saveData();
+                updateStats();
+                showQuestion();
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('totalQuestions').textContent = questions.length;
+            document.getElementById('answeredQuestions').textContent = answeredQuestions.length;
+            document.getElementById('correctAnswers').textContent = stats.correct;
+        }
+
+        function updateQuestionsList() {
+            const list = document.getElementById('questionsList');
+            
+            if (questions.length === 0) {
+                list.innerHTML = '<div class="no-questions"><h3>Вопросов пока нет</h3></div>';
+                return;
+            }
+
+            let html = '';
+            questions.forEach((q, index) => {
+                html += `
+                    <div class="question-item">
+                        <h4>Вопрос ${index + 1}: ${q.question}</h4>
+                        <p>Правильный ответ: ${q.answers[q.correct]}</p>
+                        <button class="delete-btn" onclick="deleteQuestion(${q.id})">🗑️ Удалить</button>
+                    </div>
+                `;
+            });
+
+            list.innerHTML = html;
+        }
+
+        function deleteQuestion(id) {
+            if (confirm('Удалить этот вопрос?')) {
+                // Проверяем был ли этот вопрос отвечен
+                const wasAnswered = answeredQuestions.includes(id);
+                
+                // Удаляем вопрос
+                questions = questions.filter(q => q.id !== id);
+                // Удаляем из отвеченных если был там
+                answeredQuestions = answeredQuestions.filter(qId => qId !== id);
+                
+                // Корректируем статистику если вопрос был решён
+                if (wasAnswered && stats.answered > 0) {
+                    stats.answered--;
+                }
+                
+                saveData();
+                
+                // Проверяем на какой вкладке находимся
+                const manageTab = document.getElementById('manage');
+                if (manageTab.classList.contains('active')) {
+                    // Если мы в разделе "Управление" - обновляем список сразу
+                    updateQuestionsList();
+                }
+                
+                updateStats(); // Обновляем статистику
+                showQuestion(); // Обновляем вопрос на главной
+            }
+        }
+
+        // Загрузка при старте
+        loadData();
+
+        // Переключение методов добавления
+        function showAddMethod(method) {
+            const manualDiv = document.getElementById('manualAdd');
+            const bulkDiv = document.getElementById('bulkAdd');
+            const tabs = document.querySelectorAll('#add .tab');
+            
+            if (method === 'manual') {
+                manualDiv.style.display = 'block';
+                bulkDiv.style.display = 'none';
+                tabs[0].style.borderBottom = '3px solid #667eea';
+                tabs[1].style.borderBottom = 'none';
+            } else {
+                manualDiv.style.display = 'none';
+                bulkDiv.style.display = 'block';
+                tabs[0].style.borderBottom = 'none';
+                tabs[1].style.borderBottom = '3px solid #667eea';
+            }
+        }
+
+        // Массовый импорт вопросов
+        function importBulk() {
+            const text = document.getElementById('bulkText').value.trim();
+            
+            if (!text) {
+                alert('Вставьте текст с вопросами!');
+                return;
+            }
+
+            const lines = text.split('\n');
+            let imported = 0;
+            let currentQuestion = null;
+            let currentAnswer = '';
+            let currentOptions = [];
+            let correctOption = null;
+            let allAnswers = [];
+            let hasVariants = false;
+
+            // Первый проход - определяем формат и собираем данные
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                
+                if (!line) {
+                    // Сохраняем вопрос при пустой строке
+                    if (currentQuestion) {
+                        if (currentOptions.length > 0) {
+                            // Формат с вариантами
+                            hasVariants = true;
+                            allAnswers.push({
+                                question: currentQuestion,
+                                options: currentOptions,
+                                correct: correctOption !== null ? correctOption : 0
+                            });
+                        } else if (currentAnswer) {
+                            // Формат только с ответом
+                            allAnswers.push({
+                                question: currentQuestion,
+                                answer: currentAnswer
+                            });
+                        }
+                        currentQuestion = null;
+                        currentAnswer = '';
+                        currentOptions = [];
+                        correctOption = null;
+                    }
+                    continue;
+                }
+
+                // Проверяем номер вопроса
+                const questionMatch = line.match(/^\*?\*?(\d+)\.\s*(.+?)(\*\*)?$/);
+                
+                if (questionMatch) {
+                    // Сохраняем предыдущий вопрос
+                    if (currentQuestion) {
+                        if (currentOptions.length > 0) {
+                            hasVariants = true;
+                            allAnswers.push({
+                                question: currentQuestion,
+                                options: currentOptions,
+                                correct: correctOption !== null ? correctOption : 0
+                            });
+                        } else if (currentAnswer) {
+                            allAnswers.push({
+                                question: currentQuestion,
+                                answer: currentAnswer
+                            });
+                        }
+                    }
+                    
+                    currentQuestion = questionMatch[2].replace(/\*\*/g, '').trim();
+                    currentAnswer = '';
+                    currentOptions = [];
+                    correctOption = null;
+                    continue;
+                }
+
+                // Проверяем варианты ответов (a), b), c), d))
+                const optionMatch = line.match(/^([a-d])\)\s*(.+)/i);
+                if (optionMatch && currentQuestion) {
+                    currentOptions.push(optionMatch[2].replace(/\*\*/g, '').trim());
+                    continue;
+                }
+
+                // Проверяем правильный ответ
+                const correctMatch = line.match(/^Правильный:\s*([a-d])/i);
+                if (correctMatch && currentQuestion) {
+                    const letter = correctMatch[1].toLowerCase();
+                    correctOption = letter.charCodeAt(0) - 'a'.charCodeAt(0);
+                    continue;
+                }
+
+                // Обычный текст - это ответ
+                if (currentQuestion && currentOptions.length === 0) {
+                    if (currentAnswer) currentAnswer += ' ';
+                    currentAnswer += line.replace(/\*\*/g, '').replace(/---/g, '—').trim();
+                }
+            }
+
+            // Сохраняем последний вопрос
+            if (currentQuestion) {
+                if (currentOptions.length > 0) {
+                    hasVariants = true;
+                    allAnswers.push({
+                        question: currentQuestion,
+                        options: currentOptions,
+                        correct: correctOption !== null ? correctOption : 0
+                    });
+                } else if (currentAnswer) {
+                    allAnswers.push({
+                        question: currentQuestion,
+                        answer: currentAnswer
+                    });
+                }
+            }
+
+            if (allAnswers.length === 0) {
+                alert('❌ Не удалось распознать вопросы. Проверьте формат текста.');
+                return;
+            }
+
+            // Создаем вопросы
+            if (hasVariants) {
+                // Формат с готовыми вариантами
+                for (let item of allAnswers) {
+                    if (item.options && item.options.length > 0) {
+                        const q = {
+                            id: Date.now() + imported + Math.random(),
+                            question: item.question,
+                            answers: item.options,
+                            correct: item.correct
+                        };
+                        questions.push(q);
+                        imported++;
+                    }
+                }
+            } else {
+                // Формат только с правильным ответом - генерируем варианты
+                for (let i = 0; i < allAnswers.length; i++) {
+                    const item = allAnswers[i];
+                    if (!item.answer) continue;
+                    
+                    const correctAnswer = item.answer;
+                    const wrongAnswers = [];
+                    const usedIndices = new Set([i]);
+                    
+                    while (wrongAnswers.length < 3 && wrongAnswers.length < allAnswers.length - 1) {
+                        const randomIndex = Math.floor(Math.random() * allAnswers.length);
+                        if (!usedIndices.has(randomIndex) && allAnswers[randomIndex].answer) {
+                            usedIndices.add(randomIndex);
+                            wrongAnswers.push(allAnswers[randomIndex].answer);
+                        }
+                    }
+
+                    const allOptions = [correctAnswer, ...wrongAnswers];
+                    
+                    // Перемешиваем
+                    for (let j = allOptions.length - 1; j > 0; j--) {
+                        const k = Math.floor(Math.random() * (j + 1));
+                        [allOptions[j], allOptions[k]] = [allOptions[k], allOptions[j]];
+                    }
+
+                    const correctIndex = allOptions.indexOf(correctAnswer);
+
+                    const q = {
+                        id: Date.now() + imported + Math.random(),
+                        question: item.question,
+                        answers: allOptions,
+                        correct: correctIndex
+                    };
+                    questions.push(q);
+                    imported++;
+                }
+            }
+
+            if (imported > 0) {
+                saveData();
+                updateStats();
+                showQuestion();
+                document.getElementById('bulkText').value = '';
+                alert(`✅ Успешно импортировано ${imported} вопросов!`);
+                
+                switchTab('practice');
+                document.querySelectorAll('.tabs .tab')[0].click();
+            } else {
+                alert('❌ Не удалось создать вопросы.');
+            }
+        }
+
+        // Удаление всех вопросов
+        function deleteAllQuestions() {
+            if (questions.length === 0) {
+                alert('Нет вопросов для удаления!');
+                return;
+            }
+
+            if (confirm(`Вы уверены? Будут удалены все ${questions.length} вопросов и вся статистика!`)) {
+                questions = [];
+                answeredQuestions = [];
+                stats = {
+                    answered: 0,
+                    correct: 0
+                };
+                saveData();
+                updateStats();
+                updateQuestionsList();
+                showQuestion();
+                alert('✅ Все вопросы удалены!');
+            }
+        }
+    </script>
+</body>
+</html>
